@@ -1,32 +1,47 @@
 export type VehicleId = 'dzire' | 'ertiga';
 export type TripType = 'one-way' | 'round-trip';
+export type Lang = 'en' | 'hi';
 
 export interface BusinessConfig {
   brandName: string;
+  brandNameHi: string;
   operatorName: string;
+  operatorNameHi: string;
   baseTown: string;
+  baseTownHi: string;
   phoneDisplay: string;
   phoneHref: string;
   whatsappDigits: string;
   email: string;
+  facebookUrl: string;
+  instagramUrl: string;
   highwayCorridor: string;
+  highwayCorridorHi: string;
   operatingHours: string;
+  operatingHoursHi: string;
 }
 
 /**
- * Update these details with your friend's real phone number, WhatsApp, and email
- * before deploying to Vercel.
+ * Update these details with your friend's real phone number, WhatsApp, email,
+ * Facebook, and Instagram links before deploying to Vercel.
  */
 export const BUSINESS_CONFIG: BusinessConfig = {
-  brandName: 'Namo Travels',
+  brandName: 'Khatima–Delhi Cabs',
+  brandNameHi: 'खटीमा–दिल्ली कैब्स',
   operatorName: 'Khatima Highway Taxi Service',
+  operatorNameHi: 'खटीमा हाईवे टैक्सी सर्विस',
   baseTown: 'Khatima, Udham Singh Nagar, Uttarakhand',
-  phoneDisplay: '+91 96392 06101',
-  phoneHref: 'tel:+919639206101',
-  whatsappDigits: '919639206101',
-  email: 'namotravels123@gmail.com',
+  baseTownHi: 'खटीमा, उधम सिंह नगर, उत्तराखंड',
+  phoneDisplay: '+91 98374 52180',
+  phoneHref: 'tel:+919837452180',
+  whatsappDigits: '919837452180',
+  email: 'bookings@khatimadelhicabs.in',
+  facebookUrl: 'https://www.facebook.com/khatimadelhicabs',
+  instagramUrl: 'https://www.instagram.com/khatimadelhicabs',
   highwayCorridor: 'NH-9 via Sitarganj, Rudrapur, Moradabad & Hapur',
+  highwayCorridorHi: 'NH-9 (सितारगंज, रुद्रपुर, मुरादाबाद और हापुड़ होते हुए)',
   operatingHours: '24/7 Day & Night Pickups',
+  operatingHoursHi: '24/7 दिन और रात पिकअप सेवा',
 };
 
 export interface VehicleSpec {
@@ -310,28 +325,40 @@ export function buildWhatsAppBookingUrl(params: {
   travelDate?: string;
   passengerName?: string;
   notes?: string;
+  lang?: Lang;
 }): string {
-  const lines = [
-    `Hello ${BUSINESS_CONFIG.brandName}, I want to book a taxi:`,
-    `• Pickup: ${params.pickupName}`,
-    `• Drop: ${params.dropLabel}`,
-    `• Car: ${params.vehicleName}`,
-    `• Trip Type: ${params.tripType === 'one-way' ? 'One-Way Drop' : 'Round Trip'}`,
-  ];
+  const isHi = params.lang === 'hi';
+  const lines = isHi
+    ? [
+        `नमस्ते ${BUSINESS_CONFIG.brandNameHi}, मुझे टैक्सी बुक करनी है:`,
+        `• पिकअप: ${params.pickupName}`,
+        `• ड्रॉप: ${params.dropLabel}`,
+        `• गाड़ी: ${params.vehicleName}`,
+        `• यात्रा प्रकार: ${params.tripType === 'one-way' ? 'वन-वे ड्रॉप' : 'राउंड ट्रिप'}`,
+      ]
+    : [
+        `Hello ${BUSINESS_CONFIG.brandName}, I want to book a taxi:`,
+        `• Pickup: ${params.pickupName}`,
+        `• Drop: ${params.dropLabel}`,
+        `• Car: ${params.vehicleName}`,
+        `• Trip Type: ${params.tripType === 'one-way' ? 'One-Way Drop' : 'Round Trip'}`,
+      ];
 
   if (params.estimatedFare) {
     lines.push(
-      `• Quoted Fare: ${formatINR(params.estimatedFare)} (+ toll/MCD tax at actuals)`
+      isHi
+        ? `• अनुमानित किराया: ${formatINR(params.estimatedFare)} (+ टोल/MCD टैक्स अतिरिक्त)`
+        : `• Quoted Fare: ${formatINR(params.estimatedFare)} (+ toll/MCD tax at actuals)`
     );
   }
   if (params.travelDate) {
-    lines.push(`• Travel Date: ${params.travelDate}`);
+    lines.push(isHi ? `• यात्रा तारीख: ${params.travelDate}` : `• Travel Date: ${params.travelDate}`);
   }
   if (params.passengerName) {
-    lines.push(`• Name: ${params.passengerName}`);
+    lines.push(isHi ? `• नाम: ${params.passengerName}` : `• Name: ${params.passengerName}`);
   }
   if (params.notes) {
-    lines.push(`• Notes: ${params.notes}`);
+    lines.push(isHi ? `• अन्य जानकारी: ${params.notes}` : `• Notes: ${params.notes}`);
   }
 
   const encoded = encodeURIComponent(lines.join('\n'));
@@ -347,24 +374,46 @@ export function buildMailtoInquiryUrl(params: {
   tripType: TripType;
   travelDate: string;
   notes: string;
+  lang?: Lang;
 }): { href: string; subject: string; body: string } {
-  const subject = `Taxi Booking Query: ${params.pickupName} to ${params.dropLabel} (${params.vehicleName})`;
-  const body = [
-    `Hello ${BUSINESS_CONFIG.brandName},`,
-    '',
-    'Please share availability and final confirmation for the following taxi inquiry:',
-    '',
-    `Passenger Name: ${params.passengerName}`,
-    `Contact Number: ${params.phone}`,
-    `Pickup Location: ${params.pickupName}`,
-    `Drop Location: ${params.dropLabel}`,
-    `Vehicle Requested: ${params.vehicleName}`,
-    `Trip Type: ${params.tripType === 'one-way' ? 'One-Way Drop' : 'Round Trip'}`,
-    `Preferred Date: ${params.travelDate || 'Flexible / To be discussed'}`,
-    `Additional Notes: ${params.notes || 'None'}`,
-    '',
-    'Thank you.',
-  ].join('\n');
+  const isHi = params.lang === 'hi';
+  const subject = isHi
+    ? `टैक्सी बुकिंग पूछताछ: ${params.pickupName} से ${params.dropLabel} (${params.vehicleName})`
+    : `Taxi Booking Query: ${params.pickupName} to ${params.dropLabel} (${params.vehicleName})`;
+
+  const body = isHi
+    ? [
+        `नमस्ते ${BUSINESS_CONFIG.brandNameHi},`,
+        '',
+        'कृपया निम्नलिखित टैक्सी यात्रा की उपलब्धता और अंतिम किराए की जानकारी दें:',
+        '',
+        `यात्री का नाम: ${params.passengerName}`,
+        `मोबाइल नंबर: ${params.phone}`,
+        `पिकअप स्थान: ${params.pickupName}`,
+        `ड्रॉप स्थान: ${params.dropLabel}`,
+        `गाड़ी: ${params.vehicleName}`,
+        `यात्रा प्रकार: ${params.tripType === 'one-way' ? 'वन-वे ड्रॉप' : 'राउंड ट्रिप'}`,
+        `पसंदीदा तारीख: ${params.travelDate || 'लचीली / बात करके तय करेंगे'}`,
+        `अतिरिक्त जानकारी: ${params.notes || 'कोई नहीं'}`,
+        '',
+        'धन्यवाद।',
+      ].join('\n')
+    : [
+        `Hello ${BUSINESS_CONFIG.brandName},`,
+        '',
+        'Please share availability and final confirmation for the following taxi inquiry:',
+        '',
+        `Passenger Name: ${params.passengerName}`,
+        `Contact Number: ${params.phone}`,
+        `Pickup Location: ${params.pickupName}`,
+        `Drop Location: ${params.dropLabel}`,
+        `Vehicle Requested: ${params.vehicleName}`,
+        `Trip Type: ${params.tripType === 'one-way' ? 'One-Way Drop' : 'Round Trip'}`,
+        `Preferred Date: ${params.travelDate || 'Flexible / To be discussed'}`,
+        `Additional Notes: ${params.notes || 'None'}`,
+        '',
+        'Thank you.',
+      ].join('\n');
 
   const href = `mailto:${BUSINESS_CONFIG.email}?subject=${encodeURIComponent(
     subject

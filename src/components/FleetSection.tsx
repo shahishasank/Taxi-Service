@@ -3,28 +3,39 @@ import { Car, Check, MessageCircle } from 'lucide-react';
 import {
   VEHICLES,
   buildWhatsAppBookingUrl,
+  type Lang,
   type VehicleId,
   type VehicleSpec,
 } from '../config/taxiData';
+import { TRANSLATIONS } from '../config/i18n';
 
 interface FleetSectionProps {
+  lang: Lang;
   onSelectVehicleForInquiry: (vehicleId: VehicleId) => void;
 }
 
 function VehicleCard({
+  lang,
   vehicle,
   onSelectVehicleForInquiry,
 }: {
+  lang: Lang;
   vehicle: VehicleSpec;
   onSelectVehicleForInquiry: (vehicleId: VehicleId) => void;
 }) {
   const [imgError, setImgError] = useState(false);
 
+  const t = TRANSLATIONS[lang].fleet;
+  const vT = t.vehicles[vehicle.id];
+  const pickups = TRANSLATIONS[lang].pickups;
+  const drops = TRANSLATIONS[lang].drops;
+
   const whatsappHref = buildWhatsAppBookingUrl({
-    pickupName: 'Khatima / Nearby Town',
-    dropLabel: 'Delhi / IGI Airport',
-    vehicleName: vehicle.name,
+    pickupName: pickups.khatima.name,
+    dropLabel: drops.igiAirport.shortLabel,
+    vehicleName: vT.name,
     tripType: 'one-way',
+    lang,
   });
 
   return (
@@ -33,7 +44,7 @@ function VehicleCard({
         {!imgError ? (
           <img
             src={vehicle.imageUrl}
-            alt={vehicle.imageAlt}
+            alt={vT.name}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover"
@@ -41,8 +52,8 @@ function VehicleCard({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-6 text-center">
             <Car className="h-12 w-12 text-slate-500" aria-hidden="true" />
-            <p className="mt-3 text-base font-semibold text-slate-900">{vehicle.name}</p>
-            <p className="mt-1 text-xs text-slate-600">{vehicle.category}</p>
+            <p className="mt-3 text-base font-semibold text-slate-900">{vT.name}</p>
+            <p className="mt-1 text-xs text-slate-600">{vT.category}</p>
           </div>
         )}
       </div>
@@ -50,38 +61,39 @@ function VehicleCard({
       <div className="flex flex-1 flex-col justify-between p-6">
         <div>
           <p className="text-xs font-medium text-slate-500">
-            {vehicle.category}
+            {vT.category}
             <span className="mx-2 text-slate-300" aria-hidden="true">
               ·
             </span>
             <span className="font-mono text-slate-700 tabular-nums">
-              ₹{vehicle.roundTripPerKm}/km round trip
+              ₹{vehicle.roundTripPerKm}
+              {t.roundTripSuffix}
             </span>
           </p>
 
           <h3 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            {vehicle.name}
+            {vT.name}
           </h3>
 
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">{vehicle.idealFor}.</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{vT.idealFor}</p>
 
           <dl className="mt-5 grid grid-cols-1 gap-2.5 border-y border-slate-200 py-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-slate-500">Seating Capacity</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{vehicle.seats}</dd>
+              <dt className="text-xs text-slate-500">{t.seatingLabel}</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">{vT.seats}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Luggage Space</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{vehicle.luggage}</dd>
+              <dt className="text-xs text-slate-500">{t.luggageLabel}</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">{vT.luggage}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-xs text-slate-500">Climate Control</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{vehicle.acType}</dd>
+              <dt className="text-xs text-slate-500">{t.acLabel}</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">{vT.acType}</dd>
             </div>
           </dl>
 
           <ul className="mt-5 space-y-2 text-sm text-slate-700">
-            {vehicle.highlights.map((item) => (
+            {vT.highlights.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
                 <span>{item}</span>
@@ -98,7 +110,9 @@ function VehicleCard({
             className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Book {vehicle.shortName}</span>
+            <span>
+              {t.bookPrefix} {vT.shortName}
+            </span>
           </a>
 
           <button
@@ -106,7 +120,7 @@ function VehicleCard({
             onClick={() => onSelectVehicleForInquiry(vehicle.id)}
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 whitespace-nowrap transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
-            Send Email Query
+            {t.emailQueryBtn}
           </button>
         </div>
       </div>
@@ -114,31 +128,30 @@ function VehicleCard({
   );
 }
 
-export function FleetSection({ onSelectVehicleForInquiry }: FleetSectionProps) {
+export function FleetSection({ lang, onSelectVehicleForInquiry }: FleetSectionProps) {
+  const t = TRANSLATIONS[lang].fleet;
+
   return (
     <section id="fleet" className="border-y border-slate-200 bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl text-balance">
-              Well-maintained Maruti Ertiga &amp; Swift Dzire fleet
+              {t.heading}
             </h2>
-            <p className="mt-2.5 text-base text-slate-600">
-              Choose between our 4-seater Swift Dzire sedan for quick city runs or our 6-seater
-              Maruti Ertiga MUV for family airport trips.
-            </p>
+            <p className="mt-2.5 text-base text-slate-600">{t.subheading}</p>
           </div>
-          <p className="text-sm font-medium text-slate-600">
-            Commercial UK-06 permit · Clean AC interiors
-          </p>
+          <p className="text-sm font-medium text-slate-600">{t.permitNote}</p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <VehicleCard
+            lang={lang}
             vehicle={VEHICLES.ertiga}
             onSelectVehicleForInquiry={onSelectVehicleForInquiry}
           />
           <VehicleCard
+            lang={lang}
             vehicle={VEHICLES.dzire}
             onSelectVehicleForInquiry={onSelectVehicleForInquiry}
           />

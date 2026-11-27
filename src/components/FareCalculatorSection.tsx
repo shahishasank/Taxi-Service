@@ -7,11 +7,14 @@ import {
   buildWhatsAppBookingUrl,
   formatINR,
   type DropDestination,
+  type Lang,
   type TripType,
   type VehicleId,
 } from '../config/taxiData';
+import { TRANSLATIONS } from '../config/i18n';
 
 interface FareCalculatorSectionProps {
+  lang: Lang;
   selectedPickupId: string;
   onChangePickupId: (id: string) => void;
   selectedDropId: DropDestination['id'];
@@ -24,6 +27,7 @@ interface FareCalculatorSectionProps {
 }
 
 export function FareCalculatorSection({
+  lang,
   selectedPickupId,
   onChangePickupId,
   selectedDropId,
@@ -34,11 +38,20 @@ export function FareCalculatorSection({
   onChangeTripType,
   onPrefillInquiry,
 }: FareCalculatorSectionProps) {
+  const t = TRANSLATIONS[lang].calculator;
+  const tPickups = TRANSLATIONS[lang].pickups;
+  const tDrops = TRANSLATIONS[lang].drops;
+  const tVehicles = TRANSLATIONS[lang].fleet.vehicles;
+
   const pickup =
     PICKUP_LOCATIONS.find((loc) => loc.id === selectedPickupId) ?? PICKUP_LOCATIONS[0];
   const drop =
     DROP_DESTINATIONS.find((dest) => dest.id === selectedDropId) ?? DROP_DESTINATIONS[0];
   const vehicle = VEHICLES[selectedVehicle];
+
+  const pickupLocalized = tPickups[pickup.id];
+  const dropLocalized = tDrops[drop.id];
+  const vehicleLocalized = tVehicles[selectedVehicle];
 
   const oneWayFare = pickup.fares[drop.id][selectedVehicle];
   const approxDistanceKm = Math.max(240, pickup.distanceToDelhiKm + drop.distanceOffsetKm);
@@ -48,11 +61,12 @@ export function FareCalculatorSection({
   const activeQuoteFare = tripType === 'one-way' ? oneWayFare : roundTripBaseEstimate;
 
   const whatsappUrl = buildWhatsAppBookingUrl({
-    pickupName: pickup.name,
-    dropLabel: drop.label,
-    vehicleName: vehicle.name,
+    pickupName: pickupLocalized.name,
+    dropLabel: dropLocalized.label,
+    vehicleName: vehicleLocalized.name,
     tripType,
     estimatedFare: activeQuoteFare,
+    lang,
   });
 
   return (
@@ -60,16 +74,12 @@ export function FareCalculatorSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl text-balance">
-            Check fares for Khatima &amp; nearby towns to Delhi
+            {t.heading}
           </h2>
-          <p className="mt-2.5 text-base text-slate-600">
-            Select your pickup town, Delhi or IGI Airport drop point, and car to view transparent
-            pricing before booking.
-          </p>
+          <p className="mt-2.5 text-base text-slate-600">{t.subheading}</p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Controls Panel */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
@@ -77,7 +87,7 @@ export function FareCalculatorSection({
                   htmlFor="calc-pickup"
                   className="block text-sm font-medium text-slate-800"
                 >
-                  Pickup Location (Uttarakhand / Terai)
+                  {t.pickupLabel}
                 </label>
                 <select
                   id="calc-pickup"
@@ -85,13 +95,16 @@ export function FareCalculatorSection({
                   onChange={(e) => onChangePickupId(e.target.value)}
                   className="mt-2 block w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20"
                 >
-                  {PICKUP_LOCATIONS.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name} ({loc.districtTag.split('·')[0].trim()})
-                    </option>
-                  ))}
+                  {PICKUP_LOCATIONS.map((loc) => {
+                    const locT = tPickups[loc.id];
+                    return (
+                      <option key={loc.id} value={loc.id}>
+                        {locT.name} ({locT.districtTag.split('·')[0].trim()})
+                      </option>
+                    );
+                  })}
                 </select>
-                <p className="mt-1.5 text-xs text-slate-500">{pickup.pickupNote}</p>
+                <p className="mt-1.5 text-xs text-slate-500">{pickupLocalized.pickupNote}</p>
               </div>
 
               <div>
@@ -99,7 +112,7 @@ export function FareCalculatorSection({
                   htmlFor="calc-drop"
                   className="block text-sm font-medium text-slate-800"
                 >
-                  Drop Destination (Delhi NCR)
+                  {t.dropLabel}
                 </label>
                 <select
                   id="calc-drop"
@@ -109,17 +122,17 @@ export function FareCalculatorSection({
                 >
                   {DROP_DESTINATIONS.map((dest) => (
                     <option key={dest.id} value={dest.id}>
-                      {dest.label}
+                      {tDrops[dest.id].label}
                     </option>
                   ))}
                 </select>
-                <p className="mt-1.5 text-xs text-slate-500">{drop.landmarks}</p>
+                <p className="mt-1.5 text-xs text-slate-500">{dropLocalized.landmarks}</p>
               </div>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <span className="block text-sm font-medium text-slate-800">Trip Type</span>
+                <span className="block text-sm font-medium text-slate-800">{t.tripTypeLabel}</span>
                 <div
                   role="group"
                   aria-label="Trip type selector"
@@ -134,7 +147,7 @@ export function FareCalculatorSection({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    One-Way Drop
+                    {t.oneWay}
                   </button>
                   <button
                     type="button"
@@ -145,13 +158,13 @@ export function FareCalculatorSection({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Round Trip
+                    {t.roundTrip}
                   </button>
                 </div>
               </div>
 
               <div>
-                <span className="block text-sm font-medium text-slate-800">Select Car</span>
+                <span className="block text-sm font-medium text-slate-800">{t.selectCarLabel}</span>
                 <div
                   role="group"
                   aria-label="Vehicle selector"
@@ -166,7 +179,7 @@ export function FareCalculatorSection({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Swift Dzire (4+1)
+                    {t.dzireTab}
                   </button>
                   <button
                     type="button"
@@ -177,40 +190,37 @@ export function FareCalculatorSection({
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    Maruti Ertiga (6+1)
+                    {t.ertigaTab}
                   </button>
                 </div>
               </div>
             </div>
 
             <div className="mt-6 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-600">
-              <strong className="font-semibold text-slate-800">Fare transparency:</strong> Base
-              cab fare includes fuel and driver allowance. Highway FASTag tolls, UP/Delhi MCD entry
-              tax, and airport parking (if pickup/waiting inside parking) are paid directly as per
-              actual receipts.
+              <strong className="font-semibold text-slate-800">{t.transparencyTitle}</strong>{' '}
+              {t.transparencyBody}
             </div>
           </div>
 
-          {/* Live Fare Summary Card */}
           <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-900 p-6 text-white lg:col-span-5">
             <div>
               <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   <span>
-                    {pickup.name} to {drop.shortLabel}
+                    {pickupLocalized.name} {t.toText} {dropLocalized.shortLabel}
                   </span>
                 </span>
                 <span className="font-mono tabular-nums">
                   {tripType === 'one-way'
-                    ? `~${approxDistanceKm} km`
-                    : `~${roundTripMinDistance} km`}
+                    ? `~${approxDistanceKm} ${t.kmUnit}`
+                    : `~${roundTripMinDistance} ${t.kmUnit}`}
                 </span>
               </div>
 
               <div className="mt-5">
                 <p className="text-xs font-medium text-slate-300">
-                  {vehicle.name} · {vehicle.category}
+                  {vehicleLocalized.name} · {vehicleLocalized.category}
                 </p>
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-mono text-4xl font-bold tracking-tight text-white tabular-nums">
@@ -218,31 +228,29 @@ export function FareCalculatorSection({
                   </span>
                   <span className="text-xs text-slate-300">
                     {tripType === 'one-way'
-                      ? 'estimated base fare'
-                      : `at ₹${vehicle.roundTripPerKm}/km (return)`}
+                      ? t.estimatedBaseFare
+                      : `${t.returnRatePrefix}${vehicle.roundTripPerKm}${t.returnRateSuffix}`}
                   </span>
                 </div>
               </div>
 
               <dl className="mt-6 space-y-2.5 border-t border-slate-800 pt-4 text-sm">
-                <div className="flex items-center justify-between">
-                  <dt className="text-slate-300">Estimated drive time</dt>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-slate-300">{t.driveTimeLabel}</dt>
                   <dd className="font-mono font-medium text-white tabular-nums">
-                    {pickup.estimatedHours}
+                    {pickupLocalized.estimatedHours}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-slate-300">Seating &amp; luggage</dt>
-                  <dd className="text-right font-medium text-white">{vehicle.seats}</dd>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-slate-300">{t.seatingLabel}</dt>
+                  <dd className="text-right font-medium text-white">{vehicleLocalized.seats}</dd>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <dt className="text-slate-300">
-                    {tripType === 'one-way' ? 'Toll & MCD tax' : 'Driver allowance'}
+                    {tripType === 'one-way' ? t.tollLabel : t.driverAllowanceLabel}
                   </dt>
                   <dd className="text-right font-medium text-amber-300">
-                    {tripType === 'one-way'
-                      ? 'At actual FASTag / receipt'
-                      : '₹300/day · 250 km/day min'}
+                    {tripType === 'one-way' ? t.tollValue : t.driverAllowanceValue}
                   </dd>
                 </div>
               </dl>
@@ -256,7 +264,7 @@ export function FareCalculatorSection({
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Book This Ride on WhatsApp</span>
+                <span>{t.bookThisRide}</span>
               </a>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -265,7 +273,7 @@ export function FareCalculatorSection({
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
-                  <span>Call Direct</span>
+                  <span>{t.callDirect}</span>
                 </a>
                 <button
                   type="button"
@@ -273,45 +281,41 @@ export function FareCalculatorSection({
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2.5 text-sm font-semibold text-slate-100 whitespace-nowrap transition-colors duration-150 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Email Query</span>
+                  <span>{t.emailQuery}</span>
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Full Route Fares Table for Nearby Locations */}
         <div id="route-fares" className="mt-14">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                Nearby Pickup Fares to Delhi &amp; IGI Airport
+                {t.tableHeading}
               </h3>
-              <p className="mt-1.5 text-sm text-slate-600">
-                Click any town row to load its route into the calculator or book directly.
-              </p>
+              <p className="mt-1.5 text-sm text-slate-600">{t.tableSubheading}</p>
             </div>
-            <p className="text-xs font-medium text-slate-500">
-              One-way base fares · AC included · Tolls at actuals
-            </p>
+            <p className="text-xs font-medium text-slate-500">{t.tableNote}</p>
           </div>
 
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[740px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                  <th className="px-5 py-3.5">Pickup Town</th>
-                  <th className="px-4 py-3.5">Distance / Time</th>
-                  <th className="px-4 py-3.5 text-right">Dzire → Delhi</th>
-                  <th className="px-4 py-3.5 text-right">Dzire → IGI Airport</th>
-                  <th className="px-4 py-3.5 text-right">Ertiga → Delhi</th>
-                  <th className="px-4 py-3.5 text-right">Ertiga → IGI Airport</th>
-                  <th className="px-5 py-3.5 text-right">Select</th>
+                  <th className="px-5 py-3.5">{t.colPickup}</th>
+                  <th className="px-4 py-3.5">{t.colDistance}</th>
+                  <th className="px-4 py-3.5 text-right">{t.colDzireDelhi}</th>
+                  <th className="px-4 py-3.5 text-right">{t.colDzireAirport}</th>
+                  <th className="px-4 py-3.5 text-right">{t.colErtigaDelhi}</th>
+                  <th className="px-4 py-3.5 text-right">{t.colErtigaAirport}</th>
+                  <th className="px-5 py-3.5 text-right">{t.colSelect}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {PICKUP_LOCATIONS.map((loc) => {
                   const isActive = loc.id === selectedPickupId;
+                  const locT = tPickups[loc.id];
                   return (
                     <tr
                       key={loc.id}
@@ -321,12 +325,14 @@ export function FareCalculatorSection({
                       }`}
                     >
                       <td className="px-5 py-4">
-                        <div className="font-semibold text-slate-900">{loc.name}</div>
-                        <div className="mt-0.5 text-xs text-slate-500">{loc.districtTag}</div>
+                        <div className="font-semibold text-slate-900">{locT.name}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">{locT.districtTag}</div>
                       </td>
                       <td className="px-4 py-4 font-mono text-xs text-slate-600 tabular-nums">
-                        <div>{loc.distanceToDelhiKm}–{loc.distanceToAirportKm} km</div>
-                        <div className="mt-0.5 text-slate-500">{loc.estimatedHours}</div>
+                        <div>
+                          {loc.distanceToDelhiKm}–{loc.distanceToAirportKm} {t.kmUnit}
+                        </div>
+                        <div className="mt-0.5 text-slate-500">{locT.estimatedHours}</div>
                       </td>
                       <td className="px-4 py-4 text-right font-mono font-semibold text-slate-900 tabular-nums">
                         {formatINR(loc.fares.delhiCity.dzire)}
@@ -350,7 +356,7 @@ export function FareCalculatorSection({
                           }}
                           className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 whitespace-nowrap hover:border-amber-600 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                         >
-                          <span>Inquire</span>
+                          <span>{t.inquireBtn}</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </td>
