@@ -2,5 +2,7 @@
   "name": "Khatima–Delhi Cabs",
   "description": "Direct intercity taxi service from Khatima, Banbasa, Tanakpur, Sitarganj, and Nanakmatta to Delhi and IGI Airport with Maruti Ertiga and Swift Dzire.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
