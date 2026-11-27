@@ -18,13 +18,13 @@ export interface BusinessConfig {
  * before deploying to Vercel.
  */
 export const BUSINESS_CONFIG: BusinessConfig = {
-  brandName: 'Khatima–Delhi Cabs',
+  brandName: 'Namo Travels',
   operatorName: 'Khatima Highway Taxi Service',
   baseTown: 'Khatima, Udham Singh Nagar, Uttarakhand',
-  phoneDisplay: '+91 98374 52180',
-  phoneHref: 'tel:+919837452180',
-  whatsappDigits: '919837452180',
-  email: 'bookings@khatimadelhicabs.in',
+  phoneDisplay: '+91 96392 06101',
+  phoneHref: 'tel:+919639206101',
+  whatsappDigits: '919639206101',
+  email: 'namotravels123@gmail.com',
   highwayCorridor: 'NH-9 via Sitarganj, Rudrapur, Moradabad & Hapur',
   operatingHours: '24/7 Day & Night Pickups',
 };
